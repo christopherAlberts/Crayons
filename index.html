@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crayons — Photo Editor</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1 class="logo">Crayons</h1>
+      <p class="tagline">Creative photo editing, anywhere</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="upload-section" id="uploadSection">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="upload-content">
+          <span class="upload-icon" aria-hidden="true">📷</span>
+          <p>Drop an image here or tap to choose</p>
+          <span class="upload-hint">Works on phone and computer</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="editor-section hidden" id="editorSection">
+      <div class="editor-layout">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+          <div class="canvas-placeholder" id="canvasPlaceholder">No image</div>
+        </div>
+
+        <aside class="tools-panel">
+          <div class="tools-header">
+            <h2>Effects</h2>
+            <button type="button" class="btn-icon btn-reset" id="resetBtn" title="Reset to original">↺</button>
+          </div>
+
+          <details class="tool-group tool-group-pipeline" open>
+            <summary class="dropdown-summary">Marilyn pipeline</summary>
+            <p class="pipeline-hint">Runs: mirror(2) → shuffle → rotate L → shuffle → rotate R, then combine/palette/border per options below.</p>
+            <label class="label">Shuffle 1 columns</label>
+            <input type="number" id="pipelineShuffle1" class="input-number" min="2" max="100" value="20" aria-label="First shuffle columns">
+            <label class="label">Shuffle 2 columns</label>
+            <input type="number" id="pipelineShuffle2" class="input-number" min="2" max="100" value="60" aria-label="Second shuffle columns">
+            <label class="label">Output stages</label>
+            <select id="pipelineOutputStages" class="input-select" aria-label="Which stages to show">
+              <option value="all4">All 4 stages</option>
+              <option value="lastOnly">Last only</option>
+              <option value="firstAndLast">First + Last</option>
+            </select>
+            <div class="pipeline-option-row">
+              <input type="checkbox" id="pipelineAddPalette" class="input-checkbox" checked aria-label="Add palette">
+              <label for="pipelineAddPalette" class="label-inline">Add palette</label>
+            </div>
+            <label class="label">Palette colors</label>
+            <input type="number" id="pipelinePaletteColors" class="input-number" min="3" max="20" value="10" aria-label="Number of palette colors">
+            <label class="label">Palette bar size</label>
+            <input type="number" id="pipelinePaletteSize" class="input-number" min="20" max="200" value="80" aria-label="Palette bar height in pixels">
+            <div class="pipeline-option-row">
+              <input type="checkbox" id="pipelineAddBorder" class="input-checkbox" checked aria-label="Add border">
+              <label for="pipelineAddBorder" class="label-inline">Add border</label>
+            </div>
+            <label class="label">Border size</label>
+            <input type="number" id="pipelineBorderSize" class="input-number" min="0" max="120" value="20" aria-label="Border width in pixels">
+            <p class="pipeline-hint">Caption uses the Border &amp; text field below.</p>
+            <button type="button" class="btn-tool btn-full btn-pipeline" id="btnRunPipeline">Run full pipeline</button>
+          </details>
+
+          <details class="tool-group">
+            <summary class="dropdown-summary">Transform</summary>
+            <div class="tool-row">
+              <button type="button" class="btn-tool" id="btnMirror" data-effect="mirror">Mirror</button>
+              <button type="button" class="btn-tool" id="btnFlipV" data-effect="flipV">Flip vertical</button>
+            </div>
+            <div class="tool-row">
+              <button type="button" class="btn-tool" id="btnRotateL" data-effect="rotateLeft">↶ Rotate left</button>
+              <button type="button" class="btn-tool" id="btnRotateR" data-effect="rotateRight">↷ Rotate right</button>
+            </div>
+          </details>
+
+          <details class="tool-group">
+            <summary class="dropdown-summary">Slice &amp; shuffle</summary>
+            <label class="label">Columns</label>
+            <input type="range" id="columnsSlider" min="2" max="40" value="10" class="slider">
+            <span class="slider-value" id="columnsValue">10</span>
+            <button type="button" class="btn-tool btn-full" id="btnShuffle" data-effect="shuffleColumns">Shuffle columns</button>
+          </details>
+
+          <details class="tool-group">
+            <summary class="dropdown-summary">Palette</summary>
+            <label class="label">Colors</label>
+            <input type="range" id="paletteColorsSlider" min="3" max="12" value="6" class="slider">
+            <span class="slider-value" id="paletteColorsValue">6</span>
+            <div class="tool-row">
+              <button type="button" class="btn-tool" id="btnPaletteTop" data-effect="palette" data-position="top">Top</button>
+              <button type="button" class="btn-tool" id="btnPaletteBottom" data-effect="palette" data-position="bottom">Bottom</button>
+            </div>
+            <div class="tool-row">
+              <button type="button" class="btn-tool" id="btnPaletteLeft" data-effect="palette" data-position="left">Left</button>
+              <button type="button" class="btn-tool" id="btnPaletteRight" data-effect="palette" data-position="right">Right</button>
+            </div>
+          </details>
+
+          <details class="tool-group">
+            <summary class="dropdown-summary">Border &amp; text</summary>
+            <label class="label">Border size</label>
+            <input type="range" id="borderSlider" min="0" max="80" value="20" class="slider">
+            <span class="slider-value" id="borderValue">20</span>
+            <input type="text" id="borderText" class="input-text" placeholder="Caption text" maxlength="60">
+            <button type="button" class="btn-tool btn-full" id="btnBorder" data-effect="border">Add border</button>
+          </details>
+
+          <details class="tool-group">
+            <summary class="dropdown-summary">Pixelate</summary>
+            <label class="label">Block size</label>
+            <input type="range" id="pixelateSlider" min="4" max="32" value="12" class="slider">
+            <span class="slider-value" id="pixelateValue">12</span>
+            <button type="button" class="btn-tool btn-full" id="btnPixelate" data-effect="pixelate">Pixelate</button>
+          </details>
+
+          <div class="tool-actions">
+            <button type="button" class="btn-primary" id="downloadBtn">Download image</button>
+            <button type="button" class="btn-secondary" id="newImageBtn">New image</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><a href="https://github.com/christopherAlberts/Crayons" target="_blank" rel="noopener">Crayons</a> — open on GitHub</p>
+  </footer>
+
+  <script src="js/effects.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

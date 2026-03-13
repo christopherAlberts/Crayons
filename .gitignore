@@ -1,0 +1,20 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.idea
+*.iml
+*.code-workspace
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Optional / generated
+node_modules/
+*.log
+img_*/
+*.png
+!favicon.png

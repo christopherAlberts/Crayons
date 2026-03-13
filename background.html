@@ -1,0 +1,40 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Infinite Scrolling Background</title>
+        <style>
+            body, html {
+                margin: 0;
+                padding: 0;
+                height: 100%;
+                overflow: hidden;
+            }
+            .scrolling-background {
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 100%;
+                white-space: nowrap;
+                animation: scroll 20s linear infinite;
+                z-index: -1;
+            }
+            .scrolling-background img {
+                height: 100%;
+                width: auto;
+            }
+            @keyframes scroll {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="scrolling-background">
+            <img src="phase_1.jpg" alt="phase_1.jpg"> <img src="phase_2.jpg" alt="phase_2.jpg"> <img src="phase_3.jpg" alt="phase_3.jpg"> <img src="phase_4.jpg" alt="phase_4.jpg"> <img src="phase_5.jpg" alt="phase_5.jpg"> <img src="phase_6.jpg" alt="phase_6.jpg"> <img src="phase_7.jpg" alt="phase_7.jpg"> <img src="phase_8.jpg" alt="phase_8.jpg"> <img src="phase_1.jpg" alt="phase_1.jpg"> <img src="phase_2.jpg" alt="phase_2.jpg"> <img src="phase_3.jpg" alt="phase_3.jpg"> <img src="phase_4.jpg" alt="phase_4.jpg"> <img src="phase_5.jpg" alt="phase_5.jpg"> <img src="phase_6.jpg" alt="phase_6.jpg"> <img src="phase_7.jpg" alt="phase_7.jpg"> <img src="phase_8.jpg" alt="phase_8.jpg">
+        </div>
+    </body>
+    </html>
+    
